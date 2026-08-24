@@ -1,0 +1,566 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Panel de Administración - Lic. María Camila Romero</title>
+    <link rel="stylesheet" href="style.css">
+    <style>
+        .admin-wrapper { max-width: 1300px; margin: 2rem auto; padding: 0 1rem; }
+        .card-box { 
+            background: var(--card-bg, #ffffff); 
+            padding: 2.5rem; 
+            border-radius: 20px; 
+            box-shadow: 0 20px 40px rgba(140, 117, 181, 0.12); 
+            border: 1px solid var(--border-color, #e2d9ed); 
+            margin-bottom: 2rem; 
+        }
+        .card-box h2 { color: var(--primary-dark); margin-bottom: 0.5rem; }
+        
+        /* Formularios alineados a la estética web */
+        .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 1.2rem; margin-top: 1.5rem; }
+        .form-group-admin { display: flex; flex-direction: column; gap: 0.4rem; }
+        .form-group-admin label { font-size: 0.85rem; font-weight: 600; color: var(--primary-dark); }
+        .form-group-admin input, .form-group-admin select { 
+            padding: 0.75rem; 
+            border-radius: 10px; 
+            border: 1px solid var(--border-color, #e2d9ed); 
+            background: var(--bg-main, #f9f8fc); 
+            color: var(--primary-dark); 
+            font-size: 0.95rem; 
+            outline: none;
+            transition: border-color 0.2s;
+        }
+        .form-group-admin input:focus, .form-group-admin select:focus {
+            border-color: #8c75b5;
+        }
+
+        /* Botones de gestión masiva rediseñados y limpios */
+        .gestion-masiva-box {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 1rem;
+            margin-top: 1.5rem;
+            padding-top: 1.5rem;
+            border-top: 1px solid var(--border-color, #e2d9ed);
+            align-items: center;
+            justify-content: space-between;
+        }
+        .btn-accion-suave {
+            background: #f3effa;
+            color: var(--primary-dark);
+            border: 1px solid #dcd0ef;
+            padding: 0.6rem 1.2rem;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-accion-suave:hover {
+            background: #e8e0f5;
+            transform: translateY(-1px);
+        }
+        .btn-peligro-suave {
+            background: #fde8e8;
+            color: #c62828;
+            border: 1px solid #ffcdd2;
+            padding: 0.6rem 1.2rem;
+            border-radius: 10px;
+            font-size: 0.85rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-peligro-suave:hover {
+            background: #fcd5d5;
+            transform: translateY(-1px);
+        }
+
+        /* Cabecera del Planner con Estadísticas Modernas */
+        .planner-header { display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 1rem; margin-bottom: 1.5rem; }
+        .planner-stats-inline { display: flex; gap: 1rem; background: white; padding: 0.6rem 1.2rem; border-radius: 12px; border: 1px solid var(--border-color, #e2d9ed); box-shadow: 0 4px 12px rgba(140, 117, 181, 0.08); }
+        .stat-pill { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; font-weight: 600; }
+        .stat-badge { padding: 2px 10px; border-radius: 6px; font-size: 0.85rem; font-weight: 700; }
+        .badge-libre { background: #f4f8f5; color: #2e7d32; border: 1px solid #c8e6c9; }
+        .badge-ocupado { background: #fde8e8; color: #c62828; border: 1px solid #ffcdd2; }
+
+        /* Tabla Planner armónica y estilizada */
+        .table-planner-container { width: 100%; overflow-x: auto; margin-top: 1rem; border-radius: 14px; border: 1px solid var(--border-color, #e2d9ed); }
+        .table-planner { width: 100%; border-collapse: collapse; background: white; text-align: center; }
+        .table-planner th, .table-planner td { border: 1px solid #efeaf5; padding: 12px 8px; font-size: 0.9rem; }
+        .table-planner th { background-color: #f3effa; color: var(--primary-dark); font-weight: 700; text-transform: uppercase; font-size: 0.85rem; letter-spacing: 0.5px; }
+        .table-planner td.col-hora { background-color: #f7f5fa; font-weight: 700; color: var(--primary-dark); width: 95px; }
+        .celda-turno { min-height: 80px; vertical-align: middle; background: #fff; }
+        
+        /* Tarjetas de Turnos en la Tabla */
+        .slot-libre-box { 
+            background-color: #f4f8f5; 
+            color: #2e7d32; 
+            padding: 10px; 
+            border-radius: 10px; 
+            font-weight: 600; 
+            border: 1px solid #c8e6c9; 
+            font-size: 0.85rem;
+        }
+        .slot-ocupado-box { 
+            background-color: #fde8e8; 
+            color: #c62828; 
+            padding: 10px; 
+            border-radius: 10px; 
+            font-weight: 600; 
+            border: 1px solid #ffcdd2; 
+            font-size: 0.85rem; 
+            transition: all 0.2s; 
+        }
+        .slot-ocupado-box:hover { 
+            transform: translateY(-2px); 
+            box-shadow: 0 6px 15px rgba(198,40,40,0.12); 
+        }
+        
+        .btn-mini { font-size: 0.7rem; padding: 4px 8px; margin: 2px 2px; border-radius: 6px; border: none; cursor: pointer; display: inline-block; font-weight: 600; text-decoration: none; transition: background 0.2s; }
+        .btn-mini-asignar { background: #e8f0fe; color: #1a73e8; }
+        .btn-mini-asignar:hover { background: #d2e3fc; }
+        .btn-mini-liberar { background: #ffebee; color: #c62828; }
+        .btn-mini-liberar:hover { background: #ffcdd2; }
+        .btn-mini-eliminar { background: #f1f3f4; color: #5f6368; }
+        .btn-mini-eliminar:hover { background: #e8eaed; }
+
+        /* Botones con Iconos Redondos */
+        .btn-icon {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 28px; height: 28px; border-radius: 50%; border: none;
+            cursor: pointer; text-decoration: none; transition: transform 0.2s, opacity 0.2s;
+            vertical-align: middle; margin: 0 2px;
+        }
+        .btn-icon:hover { transform: scale(1.1); opacity: 0.9; }
+        .btn-whatsapp { background-color: #25d366; fill: white; }
+        .btn-meet { background-color: #00897b; fill: white; }
+        .btn-zoom { background-color: #2d8cff; fill: white; }
+
+        /* Modal Flotante unificado */
+        .modal-overlay {
+            position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: rgba(0, 0, 0, 0.5); display: none;
+            justify-content: center; align-items: center; z-index: 1000;
+            backdrop-filter: blur(4px);
+        }
+        .modal-content {
+            background: white; padding: 2.5rem; border-radius: 20px;
+            width: 90%; max-width: 450px; box-shadow: 0 20px 40px rgba(0,0,0,0.2);
+            animation: fadeIn 0.2s ease-in-out;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(-10px); } to { opacity: 1; transform: translateY(0); } }
+
+        #loginSection { max-width: 420px; margin: 6rem auto; text-align: center; }
+        #dashboardSection { display: none; }
+
+        /* ========================================== */
+        /* ADAPTACIONES RESPONSIVAS PARA ADMIN (MÓVIL)*/
+        /* ========================================== */
+        @media (max-width: 768px) {
+            .admin-wrapper { margin: 1rem auto; padding: 0 0.5rem; }
+            .card-box { padding: 1.2rem; }
+            .form-grid { grid-template-columns: 1fr; }
+            .gestion-masiva-box { flex-direction: column; align-items: stretch; gap: 0.8rem; }
+            .planner-header { flex-direction: column; align-items: flex-start; }
+        }
+    </style>
+</head>
+<body style="background-color: var(--bg-main, #f9f8fc);">
+
+    <!-- 1. LOGIN -->
+    <div id="loginSection" class="card-box">
+        <h2>Acceso Profesional 🔒</h2>
+        <p style="color: var(--text-muted); margin-bottom: 1.5rem; font-size: 0.95rem;">Ingresá tu contraseña de administración.</p>
+        <div class="form-group-admin" style="margin-bottom: 0.5rem;">
+            <input type="password" id="inputPassword" placeholder="Contraseña" style="text-align: center;" onkeydown="detectarEnter(event)">
+        </div>
+        <button class="btn-confirmar" onclick="verificarLogin()" style="width: 100%; margin-top: 1rem; padding: 0.75rem; border-radius: 10px; background: #8c75b5; color: white; border: none; font-weight: 600; cursor: pointer;">Ingresar</button>
+        <p style="margin-top: 1.5rem;"><a href="index.html" style="color: var(--text-muted); font-size: 0.9rem; text-decoration: none;">← Volver a la web</a></p>
+    </div>
+
+    <!-- 2. DASHBOARD -->
+    <div id="dashboardSection" class="admin-wrapper">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem; flex-wrap: wrap; gap: 1rem;">
+            <h1 style="color: var(--primary-dark); font-size: 1.5rem;">🛠️ Panel de Control</h1>
+            <a href="index.html" class="btn-cancelar" style="text-decoration: none; padding: 0.6rem 1.2rem; border-radius: 10px; border: 1px solid var(--border-color); background: white; color: var(--primary-dark); font-weight: 600;">Ver Página Web</a>
+        </div>
+
+        <!-- GENERADOR DE ESPACIOS FIJOS + HERRAMIENTAS DE BORRADO -->
+        <div class="card-box">
+            <h2>📋 Gestión de Turnos</h2>
+            <p style="color: var(--text-muted); font-size: 0.95rem;">Seleccioná el día y la franja horaria para habilitar la grilla, o utilizá las opciones de limpieza masiva.</p>
+            
+            <form onsubmit="generarTanda(event)" class="form-grid">
+                <div class="form-group-admin" style="grid-column: span 2;">
+                    <label>Seleccionar Día</label>
+                    <select id="tandaDia" required>
+                        <option value="todos">Toda la semana (Lunes a Domingo)</option>
+                        <option value="Lunes">Lunes</option>
+                        <option value="Martes">Martes</option>
+                        <option value="Miércoles">Miércoles</option>
+                        <option value="Jueves">Jueves</option>
+                        <option value="Viernes">Viernes</option>
+                        <option value="Sábado">Sábado</option>
+                        <option value="Domingo">Domingo</option>
+                    </select>
+                </div>
+                <div class="form-group-admin"><label>Hora Inicio</label><input type="time" id="tandaHoraInicio" value="08:00" required></div>
+                <div class="form-group-admin"><label>Hora Fin</label><input type="time" id="tandaHoraFin" value="15:00" required></div>
+                <div class="form-group-admin" style="grid-column: span 2;">
+                    <label>Duración de cada sesión</label>
+                    <select id="tandaIntervalo"><option value="50" selected>50 Minutos (Estándar)</option><option value="30">30 Minutos</option><option value="45">45 Minutos</option><option value="60">60 Minutos (1 Hora)</option></select>
+                </div>
+                <div style="grid-column: span 2; display: flex; justify-content: flex-end; margin-top: 0.5rem;">
+                    <button type="submit" class="btn-confirmar" style="padding: 0.8rem 2rem; border-radius: 12px; background: #8c75b5; color: white; border: none; font-weight: 600; cursor: pointer;">Generar Espacios Fijos</button>
+                </div>
+            </form>
+
+            <!-- ZONA DE HERRAMIENTAS DE BORRADO MASIVO -->
+            <div class="gestion-masiva-box">
+                <div style="display: flex; gap: 0.8rem; align-items: center; flex-wrap: wrap;">
+                    <button type="button" class="btn-accion-suave" onclick="borrarTurnosLibres()">🗑️ Borrar solo turnos libres</button>
+                    
+                    <div style="display: flex; gap: 0.4rem; align-items: center; flex-wrap: wrap;">
+                        <select id="selectDiaBorrar" style="padding: 0.5rem; border-radius: 8px; border: 1px solid var(--border-color); font-size: 0.85rem; background: #fff;">
+                            <option value="Lunes">Lunes</option>
+                            <option value="Martes">Martes</option>
+                            <option value="Miércoles">Miércoles</option>
+                            <option value="Jueves">Jueves</option>
+                            <option value="Viernes">Viernes</option>
+                            <option value="Sábado">Sábado</option>
+                            <option value="Domingo">Domingo</option>
+                        </select>
+                        <button type="button" class="btn-accion-suave" onclick="borrarTurnosPorDia()">❌ Borrar día completo</button>
+                    </div>
+                </div>
+
+                <button type="button" class="btn-peligro-suave" onclick="resetearAgendaTotal()">⚠️ Vaciar toda la agenda</button>
+            </div>
+        </div>
+
+        <!-- PLANNER SEMANAL -->
+        <div class="card-box">
+            <div class="planner-header">
+                <div>
+                    <h2>📅 Planner Semanal de Turnos</h2>
+                    <p style="color: var(--text-muted); font-size: 0.9rem;">Vista de planificación estructurada por días y franjas horarias.</p>
+                </div>
+                <div class="planner-stats-inline">
+                    <div class="stat-pill">Libres: <span class="stat-badge badge-libre" id="statLibres">0</span></div>
+                    <div class="stat-pill">Ocupados: <span class="stat-badge badge-ocupado" id="statOcupados">0</span></div>
+                </div>
+            </div>
+            
+            <div class="table-planner-container">
+                <table class="table-planner" id="tablaPlanner"></table>
+            </div>
+        </div>
+    </div>
+
+    <!-- MODAL PARA ASIGNAR / EDITAR TURNO -->
+    <div id="modalAsignar" class="modal-overlay">
+        <div class="modal-content">
+            <h2 id="modalTitulo" style="color: var(--primary-dark); margin-bottom: 0.5rem;">Asignar Turno Fijo</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.5rem;" id="modalSubtitulo">Completa los datos del paciente.</p>
+            
+            <form onsubmit="guardarAsignacionModal(event)" style="display: flex; flex-direction: column; gap: 1rem;">
+                <input type="hidden" id="modalHorarioId">
+                
+                <div class="form-group-admin">
+                    <label>Nombre y Apellido</label>
+                    <input type="text" id="modalNombre" placeholder="Ej: Juan Pérez" required>
+                </div>
+                
+                <div class="form-group-admin">
+                    <label>Teléfono / WhatsApp (Opcional)</label>
+                    <input type="text" id="modalTelefono" placeholder="Ej: 1123985869">
+                </div>
+
+                <div class="form-group-admin">
+                    <label>Modalidad</label>
+                    <select id="modalModalidad">
+                        <option value="Presencial">Presencial 🏢</option>
+                        <option value="Virtual">Virtual 💻</option>
+                    </select>
+                </div>
+
+                <div class="form-group-admin">
+                    <label>Enlace de Meet / Zoom (Opcional)</label>
+                    <input type="url" id="modalMeet" placeholder="Ej: https://meet.google.com/abc-defg-hij">
+                </div>
+
+                <div style="display: flex; justify-content: flex-end; gap: 1rem; margin-top: 1rem;">
+                    <button type="button" class="btn-cancelar" onclick="cerrarModal()" style="padding: 0.6rem 1.2rem; border-radius: 8px; border: 1px solid var(--border-color); background: #f1f3f4; cursor: pointer;">Cancelar</button>
+                    <button type="submit" class="btn-confirmar" style="padding: 0.6rem 1.5rem; border-radius: 8px; background: #8c75b5; color: white; border: none; font-weight: 600; cursor: pointer;">Guardar</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        const PASSWORD_ADMIN = "admin123";
+
+        function detectarEnter(event) { if (event.key === "Enter") verificarLogin(); }
+        function verificarLogin() {
+            const pass = document.getElementById('inputPassword').value;
+            if (pass === PASSWORD_ADMIN) {
+                document.getElementById('loginSection').style.display = 'none';
+                document.getElementById('dashboardSection').style.display = 'block';
+                cargarHorariosAdmin();
+            } else { 
+                alert("Contraseña incorrecta."); 
+            }
+        }
+
+        async function cargarHorariosAdmin() {
+            try {
+                const res = await fetch('/api/admin/horarios-todos');
+                const horarios = await res.json();
+                
+                let countLibres = 0;
+                let countOcupados = 0;
+
+                horarios.forEach(h => {
+                    if (h.estado === 'ocupado') countOcupados++;
+                    else countLibres++;
+                });
+
+                document.getElementById('statLibres').innerText = countLibres;
+                document.getElementById('statOcupados').innerText = countOcupados;
+
+                const tabla = document.getElementById('tablaPlanner');
+                const diasSemana = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+                const horasReferencia = ['08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00'];
+
+                let htmlTabla = `<thead><tr><th>HORARIO</th>${diasSemana.map(d => `<th>${d.toUpperCase()}</th>`).join('')}</tr></thead><tbody>`;
+
+                horasReferencia.forEach(horaRef => {
+                    htmlTabla += `<tr><td class="col-hora">${horaRef} hs</td>`;
+                    diasSemana.forEach(diaNombre => {
+                        const turno = horarios.find(h => h.fecha.toLowerCase() === diaNombre.toLowerCase() && h.hora.startsWith(horaRef.substring(0, 2)));
+                        htmlTabla += `<td class="celda-turno">`;
+                        if (turno) {
+                            if (turno.estado === 'ocupado') {
+                                let wppBtn = '';
+                                if (turno.telefono_paciente && turno.telefono_paciente !== 'Paciente Fijo' && turno.telefono_paciente.trim() !== '') {
+                                    let telLimpio = turno.telefono_paciente.replace(/\D/g, '');
+                                    let textoMensaje = `Hola ${turno.nombre_paciente}, te escribo de parte del consultorio de la Lic. María Camila Romero para recordarte tu turno programado para el día ${turno.fecha} a las ${turno.hora} hs.`;
+                                    
+                                    if (turno.link_meet && turno.link_meet.trim() !== '') {
+                                        textoMensaje += ` Te comparto el enlace de acceso: ${turno.link_meet}`;
+                                    }
+                                    
+                                    let msgWpp = encodeURIComponent(textoMensaje);
+                                    
+                                    wppBtn = `
+                                        <a href="https://wa.me/${telLimpio}?text=${msgWpp}" target="_blank" class="btn-icon btn-whatsapp" title="Enviar recordatorio por WhatsApp">
+                                            <svg width="16" height="16" viewBox="0 0 24 24"><path d="M.057 24l1.687-6.163c-1.041-1.804-1.588-3.849-1.587-5.946.003-6.556 5.338-11.891 11.893-11.891 3.181.001 6.167 1.24 8.413 3.488 2.245 2.248 3.481 5.236 3.48 8.414-.003 6.557-5.338 11.892-11.893 11.892-1.99-.001-3.951-.5-5.688-1.448l-6.305 1.654zm6.597-3.807c1.676.995 3.276 1.591 5.392 1.592 5.448 0 9.886-4.434 9.889-9.885.002-5.462-4.415-9.89-9.881-9.892-5.452 0-9.887 4.434-9.889 9.884-.001 2.225.651 3.891 1.746 5.634l-.999 3.648 3.742-.981zm11.387-5.464c-.074-.124-.272-.198-.57-.347-.297-.149-1.758-.868-2.031-.967-.272-.099-.47-.149-.669.149-.198.297-.768.967-.941 1.165-.173.198-.347.223-.644.074-.297-.149-1.255-.462-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.297-.347.446-.521.151-.172.2-.296.3-.495.099-.198.05-.372-.025-.521-.075-.148-.669-1.611-.916-2.206-.242-.579-.487-.501-.669-.51l-.57-.01c-.198 0-.52.074-.792.372s-1.04 1.016-1.04 2.479 1.065 2.876 1.213 3.074c.149.198 2.095 3.2 5.076 4.487.709.306 1.263.489 1.694.626.712.226 1.36.194 1.872.118.571-.085 1.758-.719 2.006-1.413.248-.695.248-1.29.173-1.414z"/></svg>
+                                        </a>
+                                    `;
+                                }
+
+                                let meetBtn = '';
+                                if (turno.link_meet && turno.link_meet.trim() !== '') {
+                                    let isZoom = turno.link_meet.toLowerCase().includes('zoom');
+                                    let iconSvg = isZoom ? 
+                                        `<svg width="15" height="15" viewBox="0 0 24 24"><path d="M4 6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6m15.5 1.5L15 11.3V12.7l4.5 3.8v-9zM6 9.5v5c0 .83.67 1.5 1.5 1.5h6c.83 0 1.5-.67 1.5-1.5v-5c0-.83-.67-1.5-1.5-1.5h-6c-.83 0-1.5.67-1.5 1.5z"/></svg>` : 
+                                        `<svg width="15" height="15" viewBox="0 0 24 24"><path d="M17 10.5V7c0-.55-.45-1-1-1H4c-.55 0-1 .45-1 1v10c0 .55.45 1 1 1h12c.55 0 1-.45 1-1v-3.5l4 4v-11l-4 4z"/></svg>`;
+                                    let btnClass = isZoom ? 'btn-zoom' : 'btn-meet';
+                                    let titleText = isZoom ? 'Abrir Zoom' : 'Abrir Google Meet';
+
+                                    meetBtn = `
+                                        <a href="${turno.link_meet}" target="_blank" class="btn-icon ${btnClass}" title="${titleText}">
+                                            ${iconSvg}
+                                        </a>
+                                    `;
+                                }
+
+                                let modalidadBadge = turno.modalidad ? `[${turno.modalidad}]` : '[Presencial]';
+                                let telSeguro = turno.telefono_paciente || '';
+                                let linkSeguro = turno.link_meet || '';
+                                let modSeguro = turno.modalidad || 'Presencial';
+
+                                htmlTabla += `
+                                    <div class="slot-ocupado-box" title="Haz clic para editar este turno" style="cursor: pointer;">
+                                        <div onclick="abrirModalEditar(${turno.id}, '${turno.fecha}', '${turno.hora}', '${turno.nombre_paciente || ''}', '${telSeguro}', '${linkSeguro}', '${modSeguro}')">
+                                            👤 <strong>${turno.nombre_paciente || 'Ocupado'}</strong>
+                                            <br><span style="font-size: 0.75rem; opacity: 0.85;">${modalidadBadge}</span>
+                                        </div>
+                                        <div style="margin-top: 6px; display: flex; gap: 4px; justify-content: center; align-items: center;">
+                                            ${wppBtn}
+                                            ${meetBtn}
+                                            <button class="btn-mini btn-mini-liberar" onclick="liberarTurno(${turno.id})">Liberar</button>
+                                        </div>
+                                    </div>
+                                `;
+                            } else {
+                                htmlTabla += `
+                                    <div class="slot-libre-box">
+                                        Libre
+                                        <br><button class="btn-mini btn-mini-asignar" onclick="abrirModalAsignar(${turno.id}, '${turno.fecha}', '${turno.hora}')">Asignar</button>
+                                        <button class="btn-mini btn-mini-eliminar" onclick="eliminarHorario(${turno.id})">Borrar</button>
+                                    </div>
+                                `;
+                            }
+                        } else { 
+                            htmlTabla += `<span style="color: #ccc; font-size: 0.8rem;">—</span>`; 
+                        }
+                        htmlTabla += `</td>`;
+                    });
+                    htmlTabla += `</tr>`;
+                });
+                tabla.innerHTML = htmlTabla + `</tbody>`;
+            } catch (err) { console.error("Error al cargar planner:", err); }
+        }
+
+        function abrirModalAsignar(horarioId, fecha, hora) {
+            document.getElementById('modalHorarioId').value = horarioId;
+            document.getElementById('modalTitulo').innerText = "Asignar Turno Fijo";
+            document.getElementById('modalSubtitulo').innerText = `Turno seleccionado: ${fecha} a las ${hora} hs.`;
+            document.getElementById('modalNombre').value = '';
+            document.getElementById('modalTelefono').value = '';
+            document.getElementById('modalMeet').value = '';
+            document.getElementById('modalModalidad').value = 'Presencial';
+            document.getElementById('modalAsignar').style.display = 'flex';
+            document.getElementById('modalNombre').focus();
+        }
+
+        function abrirModalEditar(horarioId, fecha, hora, nombre, telefono, linkMeet, modalidad) {
+            document.getElementById('modalHorarioId').value = horarioId;
+            document.getElementById('modalTitulo').innerText = "Editar Turno";
+            document.getElementById('modalSubtitulo').innerText = `Modificando turno de ${nombre}`;
+            document.getElementById('modalNombre').value = nombre;
+            document.getElementById('modalTelefono').value = telefono === 'Paciente Fijo' ? '' : telefono;
+            document.getElementById('modalMeet').value = linkMeet;
+            document.getElementById('modalModalidad').value = modalidad || 'Presencial';
+            document.getElementById('modalAsignar').style.display = 'flex';
+            document.getElementById('modalNombre').focus();
+        }
+
+        function cerrarModal() {
+            document.getElementById('modalAsignar').style.display = 'none';
+        }
+
+        async function guardarAsignacionModal(event) {
+            event.preventDefault();
+            const horarioId = document.getElementById('modalHorarioId').value;
+            const nombre = document.getElementById('modalNombre').value;
+            let telefono = document.getElementById('modalTelefono').value.trim();
+            const linkMeet = document.getElementById('modalMeet').value;
+            const modalidad = document.getElementById('modalModalidad').value;
+
+            if (telefono !== "") {
+                telefono = telefono.replace(/\D/g, '');
+                if (!telefono.startsWith('54')) {
+                    telefono = '549' + telefono;
+                } else if (telefono.startsWith('54') && !telefono.startsWith('549')) {
+                    telefono = '549' + telefono.substring(2);
+                }
+            }
+
+            try {
+                const res = await fetch(`/api/admin/asignar-paciente`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ horarioId, nombre, telefono, linkMeet, modalidad })
+                });
+
+                if (res.ok) {
+                    cerrarModal();
+                    cargarHorariosAdmin();
+                } else {
+                    alert("Error al guardar los datos del paciente.");
+                }
+            } catch (err) {
+                console.error("Error:", err);
+            }
+        }
+
+        async function generarTanda(event) {
+            event.preventDefault();
+            const diaSemana = document.getElementById('tandaDia').value;
+            const horaInicio = document.getElementById('tandaHoraInicio').value;
+            const horaFin = document.getElementById('tandaHoraFin').value;
+            const intervaloMinutos = document.getElementById('tandaIntervalo').value;
+
+            try {
+                const res = await fetch('/api/admin/tanda', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ diaSemana, horaInicio, horaFin, intervaloMinutos })
+                });
+
+                if (res.ok) {
+                    const data = await res.json();
+                    alert(data.message || "¡Espacios fijos generados con éxito!");
+                    cargarHorariosAdmin();
+                } else {
+                    alert("Error al generar los espacios.");
+                }
+            } catch (err) {
+                console.error("Error:", err);
+            }
+        }
+
+        async function borrarTurnosLibres() {
+            if (!confirm("¿Estás seguro de eliminar todos los turnos libres? Los turnos ocupados por pacientes fijos no se verán afectados.")) return;
+            try {
+                const res = await fetch('/api/admin/horarios-libres', { method: 'DELETE' });
+                if (res.ok) {
+                    alert("Turnos libres eliminados con éxito.");
+                    cargarHorariosAdmin();
+                } else {
+                    alert("Error al eliminar los turnos libres.");
+                }
+            } catch (err) {
+                console.error("Error:", err);
+            }
+        }
+
+        async function borrarTurnosPorDia() {
+            const dia = document.getElementById('selectDiaBorrar').value;
+            if (!confirm(`⚠️ ¿Estás seguro de eliminar TODOS los turnos (libres y ocupados) del día ${dia}?`)) return;
+            try {
+                const res = await fetch(`/api/admin/horarios-dia/${dia}`, { method: 'DELETE' });
+                if (res.ok) {
+                    alert(`Se eliminaron todos los turnos del día ${dia}.`);
+                    cargarHorariosAdmin();
+                } else {
+                    alert("Error al eliminar los turnos del día.");
+                }
+            } catch (err) {
+                console.error("Error:", err);
+            }
+        }
+
+        async function resetearAgendaTotal() {
+            if (!confirm("⚠️ ¡ATENCIÓN! ¿Estás totalmente seguro de vaciar toda la agenda? Se borrarán tanto los turnos libres como los pacientes asignados.")) return;
+            try {
+                const res = await fetch('/api/admin/horarios-todos-reset', { method: 'DELETE' });
+                if (res.ok) {
+                    alert("Se ha vaciado la agenda por completo.");
+                    cargarHorariosAdmin();
+                } else {
+                    alert("Error al vaciar la agenda.");
+                }
+            } catch (err) {
+                console.error("Error:", err);
+            }
+        }
+
+        async function liberarTurno(id) { 
+            if (!confirm("¿Liberar este turno? Volverá a estar disponible en la web.")) return; 
+            const res = await fetch(`/api/admin/horarios/liberar/${id}`, { method: 'PUT' }); 
+            if (res.ok) cargarHorariosAdmin(); 
+        }
+
+        async function eliminarHorario(id) { 
+            if (!confirm("¿Eliminar este horario?")) return; 
+            const res = await fetch(`/api/admin/horarios/${id}`, { method: 'DELETE' }); 
+            if (res.ok) cargarHorariosAdmin(); 
+        }
+    </script>
+</body>
+</html>

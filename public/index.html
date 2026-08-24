@@ -1,0 +1,409 @@
+    <!DOCTYPE html>
+    <html lang="es">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Lic. Juana Perez - Psicóloga</title>
+        <link rel="stylesheet" href="style.css">
+        <style>
+            /* Correcciones generales de desborde y diseño */
+            * { box-sizing: border-box !important; }
+            html, body { 
+                width: 100% !important; 
+                max-width: 100% !important; 
+                overflow-x: hidden !important; 
+                margin: 0 !important; 
+                padding: 0 !important; 
+            }
+
+            /* Forzar que las secciones principales no superen el ancho de la pantalla */
+            section, header, footer, .container, .hero, .about-section, .enfoque-section {
+                width: 100% !important;
+                max-width: 100% !important;
+                box-sizing: border-box !important;
+            }
+
+            /* Nueva sección Enfoque Terapéutico */
+            .enfoque-section {
+                background: var(--bg-main);
+                padding: 4rem 1.5rem;
+            }
+            .enfoque-card {
+                background: white;
+                padding: 2.5rem;
+                border-radius: 20px;
+                border: 1px solid var(--border-color);
+                max-width: 900px;
+                margin: 0 auto;
+                box-shadow: 0 10px 30px rgba(140, 117, 181, 0.08);
+            }
+            .enfoque-card h2 { color: var(--primary-dark); margin-bottom: 1.5rem; text-align: center; }
+            .enfoque-card p { color: var(--text-muted); margin-bottom: 1rem; line-height: 1.7; }
+
+            .agenda-widescreen-card {
+                background: var(--card-bg);
+                padding: 1.5rem;
+                border-radius: 20px;
+                box-shadow: 0 20px 40px rgba(140, 117, 181, 0.15);
+                border: 1px solid var(--border-color);
+                margin-bottom: 2rem;
+                width: 100% !important;
+            }
+            
+            .info-superior-grid {
+                display: grid;
+                grid-template-columns: 1fr 1fr;
+                gap: 2rem;
+                margin-bottom: 2rem;
+                align-items: center;
+            }
+            @media (max-width: 768px) {
+                .info-superior-grid { grid-template-columns: 1fr; gap: 1rem; }
+            }
+            
+            /* Grilla simétrica exacta para los 7 días de la semana */
+            .semana-grid-wide {
+                display: grid;
+                grid-template-columns: repeat(7, 1fr);
+                gap: 0.4rem;
+                margin-top: 1rem;
+                width: 100%;
+            }
+            @media (max-width: 1100px) { .semana-grid-wide { grid-template-columns: repeat(4, 1fr); } }
+            @media (max-width: 700px) { .semana-grid-wide { grid-template-columns: repeat(2, 1fr); } }
+            @media (max-width: 480px) { .semana-grid-wide { grid-template-columns: 1fr; } }
+
+            .dia-column-wide {
+                background: white;
+                border-radius: 12px;
+                border: 1px solid var(--border-color);
+                padding: 0.5rem;
+                text-align: center;
+            }
+            .dia-column-wide h4 {
+                color: var(--primary-dark);
+                font-size: 0.8rem;
+                margin-bottom: 0.6rem;
+                border-bottom: 2px solid #f3effa;
+                padding-bottom: 0.3rem;
+                text-transform: uppercase;
+                letter-spacing: 0.3px;
+            }
+
+            /* Botón de turno vertical y armónico */
+            .slot-disponible-btn {
+                background-color: #f4f8f5;
+                color: #2e7d32;
+                padding: 8px 6px;
+                border-radius: 8px;
+                border: 1px solid #c8e6c9;
+                margin-bottom: 0.5rem;
+                display: flex;
+                flex-direction: column;
+                align-items: center;
+                justify-content: center;
+                gap: 4px;
+                cursor: pointer;
+                width: 100%;
+                transition: all 0.2s;
+            }
+            .slot-disponible-btn:hover {
+                background-color: #e8f5e9;
+                transform: translateY(-1px);
+                border-color: #a5d6a7;
+            }
+            .slot-hora {
+                font-weight: 700;
+                font-size: 0.8rem;
+                color: #1b5e20;
+            }
+            .slot-accion {
+                font-size: 0.7rem;
+                font-weight: 600;
+                background: #2e7d32;
+                color: white;
+                padding: 2px 8px;
+                border-radius: 4px;
+                letter-spacing: 0.3px;
+            }
+
+            .sin-turnos-txt {
+                color: var(--text-muted);
+                font-size: 0.75rem;
+                font-style: italic;
+                margin-top: 0.6rem;
+            }
+
+            /* Menú Hamburguesa */
+            .menu-hamburguesa-btn {
+                display: none;
+                background: none;
+                border: none;
+                font-size: 1.8rem;
+                cursor: pointer;
+                color: var(--primary-dark);
+            }
+            @media (max-width: 768px) {
+                .menu-hamburguesa-btn { display: block; }
+                .nav-links {
+                    display: none;
+                    flex-direction: column;
+                    position: absolute;
+                    top: 100%;
+                    left: 0;
+                    width: 100%;
+                    background: white;
+                    box-shadow: 0 10px 20px rgba(0,0,0,0.08);
+                    padding: 1rem 0;
+                    text-align: center;
+                    gap: 1rem;
+                    border-bottom: 1px solid var(--border-color);
+                    z-index: 1000;
+                }
+                .nav-links.active { display: flex; }
+                .navbar {
+                    position: relative;
+                    justify-content: space-between;
+                    padding: 1rem;
+                    width: 100% !important;
+                }
+            }
+        </style>
+    </head>
+    <body>
+
+        <!-- Navegación con Menú Hamburguesa -->
+        <header class="navbar">
+            <div class="logo">
+                <span>✦</span> Lic. Juana Perez
+            </div>
+            <button class="menu-hamburguesa-btn" onclick="toggleMenu()" aria-label="Abrir menú">☰</button>
+            <nav class="nav-links" id="navLinks">
+                <a href="#sobre-mi" onclick="toggleMenu()">Sobre Mí</a>
+                <a href="#enfoque" onclick="toggleMenu()">Enfoque Terapéutico</a>
+                <a href="#beneficios" onclick="toggleMenu()">¿Para qué sirve la terapia?</a>
+                <a href="#agenda" class="btn-login" onclick="toggleMenu()">Reservar Turno</a>
+            </nav>
+        </header>
+
+        <!-- Portada / Hero -->
+        <section class="hero">
+            <div class="hero-content">
+                <h1>Un espacio seguro para transitar tus procesos emocionales</h1>
+                <p>Brindo psicoterapia online y presencial para adultos y jóvenes. Un lugar libre de juicios para construir herramientas de autoconocimiento y bienestar.</p>
+                <a href="#agenda" class="btn-primary">Ver Turnos Disponibles</a>
+            </div>
+            <div class="hero-image">
+                <div class="card-quote-preview">
+                    <p>"La palabra tiene el poder de transformar aquello que nos duele en comprensión."</p>
+                    <span>— Lic. Juana Perez</span>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección Educativa -->
+        <section id="beneficios" class="section-topics">
+            <div class="container">
+                <h2 class="section-title">¿Por qué iniciar un proceso terapéutico?</h2>
+                <p class="section-subtitle">La terapia no es solo para momentos de crisis, es una inversión en tu salud mental y calidad de vida.</p>
+                
+                <div class="topics-grid">
+                    <div class="topic-card">
+                        <div class="topic-icon">🌱</div>
+                        <h3>Gestión de Ansiedad</h3>
+                        <p>Aprender a regular el estrés crónico, los pensamientos intrusivos y los ataques de pánico cotidianos.</p>
+                    </div>
+                    <div class="topic-card">
+                        <div class="topic-icon">🤝</div>
+                        <h3>Vínculos Saludables</h3>
+                        <p>Mejorar la comunicación, poner límites sanos y transitar duelos o rupturas afectivas.</p>
+                    </div>
+                    <div class="topic-card">
+                        <div class="topic-icon">💡</div>
+                        <h3>Autoconocimiento</h3>
+                        <p>Comprender el origen de tus patrones de conducta repetitivos para tomar decisiones más libres.</p>
+                    </div>
+                    <div class="topic-card">
+                        <div class="topic-icon">⚖️</div>
+                        <h3>Autoestima y Burnout</h3>
+                        <p>Trabajar el agotamiento laboral, el síndrome del impostor y la autoexigencia desmedida.</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Nueva Sección Enfoque Terapéutico -->
+        <section id="enfoque" class="enfoque-section">
+            <div class="enfoque-card">
+                <h2>Sobre el Enfoque Cognitivo Conductual (TCC)</h2>
+                <p>El espacio terapéutico está diseñado como un proceso de construcción conjunta, donde exploramos los aspectos de tu vida que generan malestar, confusión o bloqueo emocional.
+
+A través de la escucha activa y el intercambio reflexivo, trabajamos en identificar recursos personales, cuestionar dinámicas que ya no te resultan útiles y desarrollar estrategias prácticas para afrontar el día a día.
+
+El objetivo principal es potenciar tu autonomía emocional, facilitando una mayor comprensión de vos mismo para que puedas tomar decisiones alineadas con tus valores y bienestar.</p>
+            </div>
+        </section>
+
+        <!-- Sección Sobre Mí -->
+        <section id="sobre-mi" class="container about-section">
+            <div class="about-grid">
+                <img src="./img/foto-perfil.jpg" alt="Lic. Juana Perez" class="about-img">
+                <div>
+                    <h2 class="section-title" style="margin-bottom: 1rem;">Hola, soy Juana</h2>
+                    <p class="prof-bio" style="font-size: 1.05rem;">
+                        Ofrezco un espacio terapéutico profesional y confidencial, orientado a brindar herramientas prácticas para el bienestar emocional y el desarrollo personal.
+Trabajo con jóvenes y adultos, adaptando el acompañamiento a las necesidades particulares de cada consultante en un entorno seguro y de escucha activa.
+Mi enfoque integra metodologías basadas en la evidencia con una mirada humana, promoviendo cambios graduales y sostenibles en la vida cotidiana.
+                    </p>
+                    <div class="tags" style="margin-top: 1.5rem;">
+                        <span>Atención 100% Virtual</span>
+                        <span>Sesiones de 60 minutos</span>
+                        <span>Adultos y Adolescentes</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Sección de Agenda -->
+        <section id="agenda" class="container" style="padding-top: 2rem;">
+            <div class="agenda-widescreen-card">
+                <div class="info-superior-grid">
+                    <div>
+                        <h2 class="section-title" style="margin-bottom: 0.8rem;">Modalidades de Atención</h2>
+                        <p style="margin-bottom: 0.5rem; color: var(--text-muted);">• <strong>Sesión Online:</strong> A través de videollamada (Google Meet / Zoom), desde cualquier lugar.</p>
+                        <p style="color: var(--text-muted);">• <strong>Sesión Presencial:</strong> Consultorio privado en zona accesible.</p>
+                    </div>
+                    <div>
+                        <div class="price-box" style="margin-top: 0;">
+                            <span>Arancel por sesión:</span>
+                            <strong>$38.000 ARS</strong>
+                        </div>
+                    </div>
+                </div>
+                <hr style="border: none; border-top: 1px solid var(--border-color); margin: 2rem 0;">
+                <div>
+                    <h3 style="color: var(--primary-dark); margin-bottom: 0.3rem;">📅 Disponibilidad</h3>
+                    <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.2rem;">Seleccioná el espacio semanal que mejor se adapte a tu rutina.</p>
+                    <div id="grillaHorarios">
+                        <p style="color: var(--text-muted); text-align: center; padding: 1rem;">Cargando horarios disponibles...</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <footer>
+            <p>&copy; 2026 Lic. Juana Perez • Psicóloga Cognitivo Conductual.</p>
+        </footer>
+
+        <script>
+            function toggleMenu() {
+                const nav = document.getElementById('navLinks');
+                nav.classList.toggle('active');
+            }
+
+            async function cargarHorariosDesdeDB() {
+                try {
+                    const response = await fetch('/api/horarios');
+                    const horarios = await response.json();
+                    const contenedor = document.getElementById('grillaHorarios');
+                    contenedor.innerHTML = ''; 
+
+                    if (horarios.length === 0) {
+                        contenedor.innerHTML = '<p style="padding: 1rem; color: var(--text-muted); text-align: center; width: 100%;">No hay turnos disponibles por el momento.</p>';
+                        return;
+                    }
+
+                    const diasSemana = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado', 'Domingo'];
+                    let htmlGrilla = '<div class="semana-grid-wide">';
+
+                    diasSemana.forEach(dia => {
+                        const turnosDelDia = horarios.filter(h => h.fecha.toLowerCase().includes(dia.toLowerCase()));
+                        htmlGrilla += `<div class="dia-column-wide"><h4>${dia}</h4>`;
+                        if (turnosDelDia.length > 0) {
+                            turnosDelDia.sort((a, b) => a.hora.localeCompare(b.hora));
+                            turnosDelDia.forEach(t => {
+                                htmlGrilla += `
+                                    <button class="slot-disponible-btn" onclick="abrirModalReserva(${t.id}, '${dia}', '${t.hora}')">
+                                        <span class="slot-hora">${t.hora} hs</span>
+                                        <span class="slot-accion">Reservar</span>
+                                    </button>`;
+                            });
+                        } else {
+                            htmlGrilla += `<div class="sin-turnos-txt">Sin espacios</div>`;
+                        }
+                        htmlGrilla += `</div>`;
+                    });
+
+                    htmlGrilla += '</div>';
+                    contenedor.innerHTML = htmlGrilla;
+                } catch (error) {
+                    console.error("Error al cargar los horarios:", error);
+                    document.getElementById('grillaHorarios').innerHTML = '<p style="padding: 1rem; color: red; text-align: center;">Error al conectar con el servidor.</p>';
+                }
+            }
+
+            function abrirModalReserva(id, dia, hora) {
+                horarioIdSeleccionado = id;
+                turnoSeleccionado = { dia, hora };
+                document.getElementById('modalDetalleTurno').innerText = `Estás reservando tu espacio fijo semanal: ${dia} a las ${hora} hs.`;
+                document.getElementById('modalReserva').style.display = 'flex';
+            }
+
+            function cerrarModal() { document.getElementById('modalReserva').style.display = 'none'; }
+
+            async function enviarReservaWhatsApp() {
+                const nombre = document.getElementById('inputNombre').value.trim();
+                let telefono = document.getElementById('inputTelefono').value.trim();
+                const modalidad = document.getElementById('selectModalidad').value;
+                
+                if (!nombre || !telefono) { alert("Por favor, completa todos los datos."); return; }
+                telefono = telefono.replace(/\D/g, '');
+                if (!telefono.startsWith('54')) telefono = '549' + telefono;
+
+                try {
+                    const respuesta = await fetch('/api/reservar', {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ horario_id: horarioIdSeleccionado, nombre_paciente: nombre, telefono_paciente: telefono, modalidad: modalidad })
+                    });
+
+                    if ((await respuesta.json()).success) {
+                        const urlWhatsApp = `https://wa.me/5491127463797?text=${encodeURIComponent(`Hola Lic. María Camila Romero, soy ${nombre}. Me gustaría confirmar el turno reservado desde la web para el ${turnoSeleccionado.dia} a las ${turnoSeleccionado.hora} hs en modalidad ${modalidad}.`)}`;
+                        cerrarModal();
+                        window.open(urlWhatsApp, '_blank');
+                        cargarHorariosDesdeDB();
+                    } else { alert("Error al procesar la reserva."); }
+                } catch (err) { alert("No se pudo conectar con el servidor."); }
+            }
+
+            window.onload = cargarHorariosDesdeDB;
+        </script>
+
+        <!-- Modal -->
+        <div id="modalReserva" class="modal-overlay">
+            <div class="modal-content">
+                <h3>Confirmar Turno</h3>
+                <p id="modalDetalleTurno"></p>
+                <div class="form-group">
+                    <label>Nombre y Apellido</label>
+                    <input type="text" id="inputNombre" placeholder="Ej: Juan Pérez">
+                </div>
+                <div class="form-group">
+                    <label>Teléfono / WhatsApp</label>
+                    <input type="text" id="inputTelefono" placeholder="Ej: 1123985869">
+                </div>
+                <div class="form-group">
+                    <label>Modalidad</label>
+                    <select id="selectModalidad" style="width: 100%; padding: 0.8rem; border-radius: 8px;">
+                        <option value="Presencial">Presencial 🏢</option>
+                        <option value="Virtual">Virtual 💻</option>
+                    </select>
+                </div>
+                <div class="modal-buttons">
+                    <button class="btn-cancelar" onclick="cerrarModal()">Cancelar</button>
+                    <button class="btn-confirmar" onclick="enviarReservaWhatsApp()">Confirmar</button>
+                </div>
+            </div>
+        </div>
+    </body>
+    </html>
