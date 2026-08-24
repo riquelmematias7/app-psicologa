@@ -40,3 +40,6 @@ Este proyecto soluciona la gestión operativa de un consultorio psicológico dig
    npm start
 
 5. Acceder desde el navegador a http://localhost:3000 para ver la web pública, o a http://localhost:3000/admin.html para ingresar al panel de control (Contraseña de prueba: admin123)
+
+
+Desarrollado con fines profesionales como solución de software a medida.
